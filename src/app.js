@@ -13,6 +13,9 @@ const isAllowedCorsOrigin = (origin) => {
   if (!origin) return true; // Server-to-server, curl, or health checks
   const normalized = origin.replace(/\/+$/, '');
   if (env.frontendUrls.includes(normalized)) return true;
+  if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(normalized)) {
+    return true;
+  }
   if (env.allowVercelPreviews && /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(normalized)) {
     return true;
   }
@@ -55,12 +58,12 @@ app.use(
 
 app.use(
   cors({
-    origin: (origin, callback) => {
-      if (isAllowedCorsOrigin(origin)) {
-        return callback(null, true);
-      }
-      return callback(new Error(`CORS blocked origin: ${origin}`));
-    },
+      origin: (origin, callback) => {
+        if (isAllowedCorsOrigin(origin)) {
+          return callback(null, true);
+        }
+        return callback(new AppError(403, `CORS blocked origin: ${origin}`, 'CORS_BLOCKED'));
+      },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'X-CSRF-Token', 'Authorization'],
