@@ -46,6 +46,15 @@ export const connectDatabase = async () => {
   return globalCache.conn;
 };
 
+export const pingDatabase = async () => {
+  await connectDatabase();
+  if (!mongoose.connection?.db) {
+    throw new Error('Database handle unavailable.');
+  }
+  await mongoose.connection.db.admin().ping();
+  return true;
+};
+
 export const getDatabaseStatus = () => {
   const stateMap = {
     0: 'disconnected',
