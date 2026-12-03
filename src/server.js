@@ -9,13 +9,20 @@ const startServer = async () => {
     console.log('[SugarFlow ERP] MongoDB connected successfully.');
 
     const app = createApp();
-    app.listen(env.port, () => {
-      console.log(`[SugarFlow ERP] Server listening on http://localhost:${env.port}`);
-    });
+    if (!env.isVercel) {
+      app.listen(env.port, () => {
+        console.log(`[SugarFlow ERP] Server listening on http://localhost:${env.port}`);
+      });
+    }
+    return app;
   } catch (error) {
     console.error('[SugarFlow ERP] Failed to start server:', error.message);
-    process.exit(1);
+    if (!env.isVercel) {
+      process.exit(1);
+    }
+    throw error;
   }
 };
 
-startServer();
+const appPromise = !env.isVercel ? startServer() : null;
+export default appPromise;

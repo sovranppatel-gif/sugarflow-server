@@ -1,0 +1,22 @@
+# Dependencies
+/node_modules
+node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Vercel deployment output
+/.vercel
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -45,6 +45,17 @@ export const createApp = () => {
   app.use(express.json({ limit: '1mb' }));
   app.use(express.urlencoded({ extended: true }));
   app.use(cookieParser());
+
+  app.get('/', (_req, res) => {
+    res.status(200).json({
+      success: true,
+      service: 'SugarFlow ERP Backend API',
+      version: 'Basic ERP V1.0',
+      health: '/api/health',
+      databaseHealth: '/api/health/db',
+    });
+  });
+
   app.use('/api', apiRateLimiter);
 
   app.use('/api', apiRoutes);
