@@ -1,6 +1,10 @@
 import dotenv from 'dotenv';
 
-if (!process.env.VERCEL && !process.env.VERCEL_ENV) {
+const runningOnVercel = Boolean(
+  process.env.VERCEL || process.env.VERCEL_ENV || process.env.VERCEL_URL
+);
+
+if (!runningOnVercel) {
   dotenv.config();
 }
 
@@ -16,8 +20,8 @@ const parseOrigins = (raw) => {
     .filter(Boolean);
 };
 
-const nodeEnv = process.env.NODE_ENV || 'development';
-const isVercel = process.env.VERCEL === '1' || process.env.VERCEL === 'true';
+const nodeEnv = process.env.NODE_ENV || (runningOnVercel ? 'production' : 'development');
+const isVercel = runningOnVercel;
 const isProduction = nodeEnv === 'production';
 const frontendUrls = parseOrigins(process.env.FRONTEND_URL || 'http://localhost:3000');
 
