@@ -3,6 +3,7 @@ import {
   changeUserPassword,
   enrichUserPayload,
   logUserLogout,
+  skipInitialPasswordChange,
 } from '../services/authService.js';
 import { getShiftsWithCurrent } from '../services/shiftService.js';
 import {
@@ -109,6 +110,22 @@ export const changePassword = async (req, res, next) => {
       reqMeta: getRequestMeta(req),
     });
     return sendSuccess(res, { user: updatedUser }, 'Password updated successfully.');
+  } catch (error) {
+    return next(error);
+  }
+};
+
+export const skipPasswordChange = async (req, res, next) => {
+  try {
+    const updatedUser = await skipInitialPasswordChange({
+      userId: req.user._id,
+      reqMeta: getRequestMeta(req),
+    });
+    return sendSuccess(
+      res,
+      { user: updatedUser },
+      'Password change skipped for now. You can update your password anytime from My Profile.'
+    );
   } catch (error) {
     return next(error);
   }

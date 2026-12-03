@@ -1,6 +1,8 @@
 import dotenv from 'dotenv';
 
-dotenv.config();
+if (!process.env.VERCEL && !process.env.VERCEL_ENV) {
+  dotenv.config();
+}
 
 const parseNumber = (value, fallback) => {
   const parsed = Number(value);

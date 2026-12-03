@@ -191,6 +191,29 @@ export const changeUserPassword = async ({ userId, currentPassword, newPassword,
   return enrichUserPayload(user);
 };
 
+export const skipInitialPasswordChange = async ({ userId, reqMeta = {} }) => {
+  const user = await User.findById(userId);
+  if (!user) {
+    throw new AppError(404, 'User not found.', 'USER_NOT_FOUND');
+  }
+
+  if (user.mustChangePassword) {
+    user.mustChangePassword = false;
+    await user.save();
+
+    await recordAuthLog({
+      actor: user._id,
+      actorUsername: user.username,
+      actorRole: user.role,
+      action: 'PASSWORD_CHANGE_SKIPPED',
+      description: `${user.fullName} skipped the initial temporary password change prompt`,
+      reqMeta,
+    });
+  }
+
+  return enrichUserPayload(user);
+};
+
 export const logUserLogout = async (user, reqMeta = {}) => {
   if (!user) return;
   await recordAuthLog({
